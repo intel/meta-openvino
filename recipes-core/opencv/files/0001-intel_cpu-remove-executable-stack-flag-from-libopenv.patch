@@ -39,22 +39,19 @@ Upstream-Status: Pending
 
 Signed-off-by: Yi Zhao <yi.zhao@windriver.com>
 ---
- src/plugins/intel_cpu/CMakeLists.txt | 1 +
- 1 file changed, 1 insertion(+)
+ src/plugins/intel_cpu/CMakeLists.txt | 2 ++
+ 1 file changed, 2 insertions(+)
 
 diff --git a/src/plugins/intel_cpu/CMakeLists.txt b/src/plugins/intel_cpu/CMakeLists.txt
-index 5d66a4db8b6..3aa42a457e8 100644
+index 12fb2458a5..51a7636070 100644
 --- a/src/plugins/intel_cpu/CMakeLists.txt
 +++ b/src/plugins/intel_cpu/CMakeLists.txt
-@@ -19,6 +19,8 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-     ov_add_compiler_flags(/wd4146)
- elseif (OV_COMPILER_IS_INTEL_LLVM AND WIN32)
+@@ -10,6 +10,8 @@ set(TARGET_NAME "openvino_intel_cpu_plugin")
+ 
+ if (OV_COMPILER_IS_INTEL_LLVM AND WIN32)
      ov_add_compiler_flags("/Wno-microsoft-include")
 +elseif(CMAKE_COMPILER_IS_GNUCXX)
 +    set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,-z,noexecstack")
  endif()
+ 
  if(NOT BUILD_SHARED_LIBS)
-     # Symbols are located in both src and include folders
--- 
-2.34.1
-

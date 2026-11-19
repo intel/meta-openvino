@@ -19,21 +19,21 @@ dependencies and aligning with Yocto best practices.
 Upstream-Status: Pending
 Signed-off-by: Krzysztof Kepka <krzysztof.kepka@intel.com>
 ---
- src/bindings/js/node/CMakeLists.txt | 30 +++++++++++++++++++++++-------
+ src/bindings/js/node/CMakeLists.txt | 30 ++++++++++++++++++++++-------
  1 file changed, 23 insertions(+), 7 deletions(-)
 
 diff --git a/src/bindings/js/node/CMakeLists.txt b/src/bindings/js/node/CMakeLists.txt
-index 8035de0953..b8c8852fef 100644
+index 7bedf58ea2..95f60fdbec 100644
 --- a/src/bindings/js/node/CMakeLists.txt
 +++ b/src/bindings/js/node/CMakeLists.txt
-@@ -29,12 +29,28 @@ add_definitions(-DNAPI_VERSION=6)
+@@ -31,12 +31,28 @@ add_definitions(-DNAPI_VERSION=8)
  
  include(FetchContent)
  
 -FetchContent_Declare(
 -    node-api-headers
--    URL      https://github.com/nodejs/node-api-headers/archive/refs/tags/v1.1.0.tar.gz
--    URL_HASH SHA256=70608bc1e6dddce280285f3462f18a106f687c0720a4b90893e1ecd86e5a8bbf
+-    URL      https://github.com/nodejs/node-api-headers/archive/refs/tags/v1.9.0.tar.gz
+-    URL_HASH SHA256=071f773bd10479f865f6828b86fe8232d63e255290d9bbb7a0ec487c57310231
 -)
 -FetchContent_MakeAvailable(node-api-headers)
 +option(ENABLE_SYSTEM_NODE "Use system-provided Node.js API headers instead of downloading" OFF)
@@ -52,8 +52,8 @@ index 8035de0953..b8c8852fef 100644
 +else()
 +    FetchContent_Declare(
 +        node-api-headers
-+        URL      https://github.com/nodejs/node-api-headers/archive/refs/tags/v1.1.0.tar.gz
-+        URL_HASH SHA256=70608bc1e6dddce280285f3462f18a106f687c0720a4b90893e1ecd86e5a8bbf
++        URL      https://github.com/nodejs/node-api-headers/archive/refs/tags/v1.9.0.tar.gz
++        URL_HASH SHA256=071f773bd10479f865f6828b86fe8232d63e255290d9bbb7a0ec487c57310231
 +    )
 +    FetchContent_MakeAvailable(node-api-headers)
 +    set(NODE_API_HEADERS_DIR "${node-api-headers_SOURCE_DIR}/include")
@@ -61,7 +61,7 @@ index 8035de0953..b8c8852fef 100644
  
  FetchContent_Declare(
      node-addon-api
-@@ -70,7 +86,7 @@ add_library(${PROJECT_NAME} SHARED
+@@ -76,7 +92,7 @@ add_library(${PROJECT_NAME} SHARED
  )
  
  target_include_directories(${PROJECT_NAME} PRIVATE

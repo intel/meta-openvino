@@ -12,14 +12,14 @@ without requiring VTune.
 Upstream-Status: Pending
 Signed-off-by: Kepka, Krzysztof <krzysztof.kepka@intel.com>
 ---
- thirdparty/ittapi/CMakeLists.txt | 45 +++++++++++++++++++++++---------
- 1 file changed, 32 insertions(+), 13 deletions(-)
+ thirdparty/ittapi/CMakeLists.txt | 43 +++++++++++++++++++++++---------
+ 1 file changed, 31 insertions(+), 12 deletions(-)
 
 diff --git a/thirdparty/ittapi/CMakeLists.txt b/thirdparty/ittapi/CMakeLists.txt
-index 96c79d5cd4..a8283e9429 100644
+index 716e7af8d7..0740b08dd9 100644
 --- a/thirdparty/ittapi/CMakeLists.txt
 +++ b/thirdparty/ittapi/CMakeLists.txt
-@@ -10,21 +10,40 @@ if(DEFINED INTEL_VTUNE_DIR OR DEFINED ENV{INTEL_VTUNE_DIR})
+@@ -10,19 +10,38 @@ if(DEFINED INTEL_VTUNE_DIR OR DEFINED ENV{INTEL_VTUNE_DIR})
          message(WARNING "Profiling option enabled, but no ITT library was found under INTEL_VTUNE_DIR")
      endif()
  else()
@@ -62,17 +62,11 @@ index 96c79d5cd4..a8283e9429 100644
  
 -    # create alias ittapi::ittnotify
 -    add_library(ittapi::ittnotify ALIAS ittnotify)
+-    ov_install_static_lib(ittnotify ${OV_CPACK_COMP_CORE})
 +        # create alias ittapi::ittnotify
 +        add_library(ittapi::ittnotify ALIAS ittnotify)
- 
--    ov_developer_package_export_targets(TARGET ittapi::ittnotify)
--    ov_install_static_lib(ittnotify ${OV_CPACK_COMP_CORE})
-+        ov_developer_package_export_targets(TARGET ittapi::ittnotify)
 +        ov_install_static_lib(ittnotify ${OV_CPACK_COMP_CORE})
 +    else()
 +        message(FATAL_ERROR "ittapi: no system ittnotify library found and no bundled source in ${CMAKE_CURRENT_SOURCE_DIR}/ittapi")
 +    endif()
  endif()
--- 
-2.34.1
-

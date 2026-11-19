@@ -24,7 +24,7 @@ Signed-off-by: Anuj Mittal <anuj.mittal@intel.com>
  5 files changed, 9 insertions(+), 9 deletions(-)
 
 diff --git a/cmake/developer_package/cross_compile/python_helpers.cmake b/cmake/developer_package/cross_compile/python_helpers.cmake
-index a6c7de73937..ad47bb68798 100644
+index 20cfbfee80..d845494958 100644
 --- a/cmake/developer_package/cross_compile/python_helpers.cmake
 +++ b/cmake/developer_package/cross_compile/python_helpers.cmake
 @@ -23,7 +23,7 @@ function(ov_detect_python_module_extension)
@@ -37,10 +37,10 @@ index a6c7de73937..ad47bb68798 100644
          message(WARNING "Python cross-compilation warning: ${OV_ARCH} is unknown for python build. Please, specify PYTHON_MODULE_EXTENSION explicitly")
      endif()
 diff --git a/cmake/developer_package/packaging/rpm/rpm.cmake b/cmake/developer_package/packaging/rpm/rpm.cmake
-index 99f11730983..1a1f61fcd3d 100644
+index 92fd33adde..175308811c 100644
 --- a/cmake/developer_package/packaging/rpm/rpm.cmake
 +++ b/cmake/developer_package/packaging/rpm/rpm.cmake
-@@ -156,7 +156,7 @@ ov_rpm_specific_settings()
+@@ -166,7 +166,7 @@ ov_rpm_specific_settings()
  # needed to add triggers for packages with libraries
  set(def_triggers "${OpenVINO_BINARY_DIR}/_CPack_Packages/triggers")
  set(triggers_content "# /bin/sh -p\n/sbin/ldconfig\n")
@@ -50,10 +50,10 @@ index 99f11730983..1a1f61fcd3d 100644
  #
  # Functions helpful for packaging your modules with RPM cpack
 diff --git a/cmake/developer_package/target_flags.cmake b/cmake/developer_package/target_flags.cmake
-index c6e3ebb2906..5891a1397e6 100644
+index b1de158094..ce9d5063c6 100644
 --- a/cmake/developer_package/target_flags.cmake
 +++ b/cmake/developer_package/target_flags.cmake
-@@ -207,7 +207,7 @@ function(ov_libc_version)
+@@ -224,7 +224,7 @@ function(ov_libc_version)
      endif()
  endfunction()
  
@@ -62,17 +62,17 @@ index c6e3ebb2906..5891a1397e6 100644
  
  #
  # Detects default value for _GLIBCXX_USE_CXX11_ABI for current compiler
-@@ -218,4 +218,4 @@ macro(ov_get_glibcxx_use_cxx11_abi)
+@@ -235,4 +235,4 @@ macro(ov_get_glibcxx_use_cxx11_abi)
      endif()
  endmacro()
  
 -ov_get_glibcxx_use_cxx11_abi()
 +#ov_get_glibcxx_use_cxx11_abi()
 diff --git a/samples/cpp/CMakeLists.txt b/samples/cpp/CMakeLists.txt
-index 695dbbe7955..612c6e383c1 100644
+index a4b4dbf04d..87a2c29b7d 100644
 --- a/samples/cpp/CMakeLists.txt
 +++ b/samples/cpp/CMakeLists.txt
-@@ -206,9 +206,9 @@ macro(ov_add_sample)
+@@ -215,9 +215,9 @@ macro(ov_add_sample)
      target_link_libraries(${SAMPLE_NAME} PRIVATE ${ov_link_libraries} Threads::Threads ${SAMPLE_DEPENDENCIES})
  
      install(TARGETS ${SAMPLE_NAME}
@@ -86,10 +86,10 @@ index 695dbbe7955..612c6e383c1 100644
      # create global target with all samples / demo apps
      if(NOT TARGET ov_samples)
 diff --git a/src/bindings/python/CMakeLists.txt b/src/bindings/python/CMakeLists.txt
-index f075dc21250..b84016e184d 100644
+index 26f940202d..e897278647 100644
 --- a/src/bindings/python/CMakeLists.txt
 +++ b/src/bindings/python/CMakeLists.txt
-@@ -324,7 +324,7 @@ if(ENABLE_PYTHON_PACKAGING)
+@@ -322,7 +322,7 @@ if(ENABLE_PYTHON_PACKAGING)
      # install OpenVINO Python API
  
      set(ov_python_package_prefix "${CMAKE_CURRENT_BINARY_DIR}/openvino/install_${pyversion}")
@@ -98,15 +98,12 @@ index f075dc21250..b84016e184d 100644
      set(openvino_meta_info_subdir "openvino-${OpenVINO_VERSION}-py${python_xy}.egg-info")
      set(openvino_meta_info_file "${ov_install_lib}/${openvino_meta_info_subdir}/PKG-INFO")
  
-@@ -357,7 +357,7 @@ if(ENABLE_PYTHON_PACKAGING)
-     file(GLOB_RECURSE telemetry_files ${OpenVINO_Telemetry_SOURCE_DIR}/*)
+@@ -351,7 +351,7 @@ if(ENABLE_PYTHON_PACKAGING)
  
+     # Install OpenVINO Telemetry
      set(telemetry_python_package_prefix "${CMAKE_CURRENT_BINARY_DIR}/telemetry/install_${pyversion}")
 -    set(telemetry_install_lib "${telemetry_python_package_prefix}/lib/${python_versioned_folder}/${ov_site_packages}")
 +    set(telemetry_install_lib "${telemetry_python_package_prefix}/${CMAKE_INSTALL_LIBDIR}/${python_versioned_folder}/${ov_site_packages}")
      set(openvino_telemetry_meta_info_subdir "openvino-telemetry-${OpenVINO_VERSION}-py${python_xy}.egg-info")
      set(openvino_telemetry_meta_info_file "${telemetry_install_lib}/${openvino_telemetry_meta_info_subdir}/PKG-INFO")
  
--- 
-2.34.1
-
