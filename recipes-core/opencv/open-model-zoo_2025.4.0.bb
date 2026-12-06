@@ -20,7 +20,7 @@ S = "${UNPACKDIR}/${BP}"
 
 OECMAKE_SOURCEPATH = "${S}/demos"
 
-DEPENDS += "openvino-inference-engine opencv gflags"
+DEPENDS += "openvino-inference-engine opencv4 gflags"
 
 RDEPENDS:${PN} += " \
                    python3-decorator \
