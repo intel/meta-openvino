@@ -120,7 +120,7 @@ do_install() {
         s:@includedir@:${includedir}:g' ${D}${libdir}/pkgconfig/arm-compute-library.pc
 }
 
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = "True"
 
 # package unversioned .so files in PN (they are not dev symlinks)
 FILES_SOLIBSDEV = ""
