@@ -71,7 +71,6 @@ EXTRA_OECMAKE += " \
                   -DENABLE_SYSTEM_FLATBUFFERS=ON \
                   -DENABLE_SYSTEM_SNAPPY=ON \
                   -DFETCHCONTENT_BASE_DIR="${S}" \
-                  -DENABLE_INTEL_NPU=OFF \
                   -DPYTHON3_CONFIG="python3-config" \
                   -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
                   -DENABLE_SYSTEM_ZLIB=ON \
@@ -107,9 +106,13 @@ PACKAGECONFIG[iomp] = "-DTHREADING=OMP -DINTEL_OMP='${RECIPE_SYSROOT}${prefix}' 
 PACKAGECONFIG[seq] = "-DTHREADING=SEQ, , , , , tbb omp iomp"
 PACKAGECONFIG[itt] = "-DENABLE_PROFILING_ITT=BASE, -DENABLE_PROFILING_ITT=OFF, itt,"
 PACKAGECONFIG[opencl] = "-DENABLE_INTEL_GPU=TRUE, -DENABLE_INTEL_GPU=FALSE, virtual/libopencl1 opencl-headers opencl-clhpp,"
+# NPU plugin. Uses the system Level Zero loader (loaded at runtime via dlopen)
+# and the NPU driver compiler adapter: models are compiled by the compiler that
+# linux-npu-driver loads, so no compiler is built into the plugin.
+PACKAGECONFIG[npu] = "-DENABLE_INTEL_NPU=ON -DENABLE_INTEL_NPU_INTERNAL=OFF -DENABLE_SYSTEM_LEVEL_ZERO=ON -DENABLE_MLIR_COMPILER=OFF, -DENABLE_INTEL_NPU=OFF, level-zero, level-zero, linux-npu-driver"
 PACKAGECONFIG[python3] = "-DENABLE_PYTHON=ON -DENABLE_PYTHON_PACKAGING=ON, -DENABLE_PYTHON=OFF, patchelf-native python3-pybind11 python3-setuptools-native, python3 python3-numpy python3-progress"
 PACKAGECONFIG[node] = "-DENABLE_JS=ON -DENABLE_SYSTEM_NODE=ON,-DENABLE_JS=OFF, nodejs"
-PACKAGECONFIG[samples] = "-DENABLE_SAMPLES=ON -DENABLE_COMPILE_TOOL=ON, -DENABLE_SAMPLES=OFF -DENABLE_COMPILE_TOOL=OFF, opencv"
+PACKAGECONFIG[samples] = "-DENABLE_SAMPLES=ON -DENABLE_COMPILE_TOOL=ON, -DENABLE_SAMPLES=OFF -DENABLE_COMPILE_TOOL=OFF, opencv4"
 PACKAGECONFIG[verbose] = "-DVERBOSE_BUILD=1,-DVERBOSE_BUILD=0"
 PACKAGECONFIG[tests] = "-DENABLE_TESTS=ON, -DENABLE_TESTS=OFF, abseil-cpp,"
 
@@ -131,6 +134,15 @@ PACKAGECONFIG[tflite] = "-DENABLE_OV_TF_LITE_FRONTEND=ON, -DENABLE_OV_TF_LITE_FR
 PACKAGECONFIG[paddle] = "-DENABLE_OV_PADDLE_FRONTEND=ON, -DENABLE_OV_PADDLE_FRONTEND=OFF, protobuf protobuf-native abseil-cpp,"
 PACKAGECONFIG[pytorch] = "-DENABLE_OV_PYTORCH_FRONTEND=ON, -DENABLE_OV_PYTORCH_FRONTEND=OFF,,"
 PACKAGECONFIG[jax] = "-DENABLE_OV_JAX_FRONTEND=ON, -DENABLE_OV_JAX_FRONTEND=OFF,,"
+
+SRC_URI += "${@bb.utils.contains('PACKAGECONFIG', 'npu', \
+    'git://github.com/intel/level-zero-vpu-extensions.git;protocol=https;destsuffix=${BB_GIT_DEFAULT_DESTSUFFIX}/src/plugins/intel_npu/thirdparty/level-zero-ext;name=level-zero-ext;nobranch=1', \
+    '', d)}"
+SRCREV_level-zero-ext = "61e4aeb00afd2a5b6955986269eed3a713c7b562"
+SRCREV_FORMAT .= "${@bb.utils.contains('PACKAGECONFIG', 'npu', '_level-zero-ext', '', d)}"
+LIC_FILES_CHKSUM += "${@bb.utils.contains('PACKAGECONFIG', 'npu', \
+    'file://src/plugins/intel_npu/thirdparty/level-zero-ext/LICENSE.txt;md5=01026c6f31113af87989fa288d3c3f0a', \
+    '', d)}"
 
 SRC_URI += "${@bb.utils.contains('PACKAGECONFIG', 'python3', \
     'git://github.com/openvinotoolkit/telemetry.git;protocol=https;destsuffix=${BB_GIT_DEFAULT_DESTSUFFIX}/thirdparty/telemetry;name=telemetry;nobranch=1;lfs=0 \
@@ -184,7 +196,7 @@ do_install:append() {
     rm -rf ${D}${prefix}/install_dependencies
     rm -rf ${D}${prefix}/setupvars.sh
 
-    find ${B}/src/plugins/intel_cpu/cross-compiled/ -type f -name *_disp.cpp -exec sed -i -e 's%'"${S}"'%'"${TARGET_DBGSRC_DIR}"'%g' {} +
+    find ${B}/src/plugins -path '*/cross-compiled/*' -type f -name '*_disp.cpp' -exec sed -i -e 's%'"${S}"'%'"${TARGET_DBGSRC_DIR}"'%g' {} +
 
     # Remove sample helper files when samples are not packaged
     if [ -d ${D}${datadir}/openvino ] && [ -z "${@bb.utils.contains('PACKAGECONFIG', 'samples', '1', '', d)}" ]; then
