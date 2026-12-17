@@ -13,10 +13,10 @@ S = "${UNPACKDIR}/omp"
 COMPATIBLE_HOST = "(x86_64).*-linux"
 COMPATIBLE_HOST:libc-musl = "null"
 
-INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_SYSROOT_STRIP = "1"
+INHIBIT_PACKAGE_STRIP = "True"
+INHIBIT_SYSROOT_STRIP = "True"
 
-do_compile[noexec] = "1"
+do_compile[noexec] = "True"
 
 do_install() {
     install -d ${D}${libdir}
